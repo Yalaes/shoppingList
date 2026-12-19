@@ -34,7 +34,8 @@ export default function App() {
     return text
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase();
+      .toLowerCase()
+      .replace(/œ/g, "oe");
   }
 
   const filteredSuggestions = shoppingSuggestions
@@ -99,6 +100,29 @@ export default function App() {
 
   function deleteTask(id) {
     setTasks((currentTasks) => currentTasks.filter((task) => task.id !== id));
+  }
+
+  function moveTask(id, direction) {
+    setTasks((currentTasks) => {
+      const currentIndex = currentTasks.findIndex((task) => task.id === id);
+      const nextIndex = currentIndex + direction;
+
+      if (
+        currentIndex === -1 ||
+        nextIndex < 0 ||
+        nextIndex >= currentTasks.length
+      ) {
+        return currentTasks;
+      }
+
+      const reorderedTasks = [...currentTasks];
+      [reorderedTasks[currentIndex], reorderedTasks[nextIndex]] = [
+        reorderedTasks[nextIndex],
+        reorderedTasks[currentIndex],
+      ];
+
+      return reorderedTasks;
+    });
   }
 
   function deleteAllTasks() {
@@ -197,7 +221,7 @@ export default function App() {
           style={styles.taskList}
           contentContainerStyle={styles.taskListContent}
         >
-          {tasks.map((task) => (
+          {tasks.map((task, index) => (
             <View
               key={task.id}
               style={[styles.task, task.completed && styles.taskCompleted]}
@@ -220,7 +244,33 @@ export default function App() {
                   {task.title}
                 </Text>
               </Pressable>
-
+              {/* arrows  */}
+              <View style={styles.moveControls}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Monter ${task.title}`}
+                  disabled={index === 0}
+                  onPress={() => moveTask(task.id, -1)}
+                  style={[
+                    styles.moveButton,
+                    index === 0 && styles.moveButtonDisabled,
+                  ]}
+                >
+                  <Text style={styles.moveButtonText}>▲</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Descendre ${task.title}`}
+                  disabled={index === tasks.length - 1}
+                  onPress={() => moveTask(task.id, 1)}
+                  style={[
+                    styles.moveButton,
+                    index === tasks.length - 1 && styles.moveButtonDisabled,
+                  ]}
+                >
+                  <Text style={styles.moveButtonText}>▼</Text>
+                </Pressable>
+              </View>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`Supprimer ${task.title}`}
@@ -331,6 +381,30 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "600",
   },
+
+  // Arrows
+  moveControls: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginRight: 8,
+    gap: 8,
+  },
+  moveButton: {
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  moveButtonDisabled: {
+    opacity: 0.2,
+  },
+  moveButtonText: {
+    fontSize: 26,
+    // fontWeight: "600",
+    lineHeight: 36,
+    color: "#505050",
+  },
+
   emptyState: {
     marginTop: 48,
     padding: 24,
