@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  ScrollView,
   View,
 } from "react-native";
 import { shoppingSuggestions } from "./shoppingSuggestions";
@@ -192,7 +193,10 @@ export default function App() {
           </Text>
         </View>
       ) : (
-        <View style={styles.taskList}>
+        <ScrollView
+          style={styles.taskList}
+          contentContainerStyle={styles.taskListContent}
+        >
           {tasks.map((task) => (
             <View
               key={task.id}
@@ -227,7 +231,7 @@ export default function App() {
               </Pressable>
             </View>
           ))}
-        </View>
+        </ScrollView>
       )}
     </View>
   );
@@ -345,8 +349,12 @@ const styles = StyleSheet.create({
   },
   taskList: {
     marginTop: 24,
-    gap: 12,
+    flex: 1,
+
     zIndex: 1,
+  },
+  taskListContent: {
+    gap: 12,
   },
   task: {
     flexDirection: "row",
